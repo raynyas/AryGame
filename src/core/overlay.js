@@ -67,6 +67,7 @@ export function createOverlay(root) {
     recordEl.hidden = !record;
 
     statsEl.innerHTML = '';
+    statsEl.classList.toggle('overlay-stats--single', stats.length === 1);
     for (const entry of stats) {
       const stat = document.createElement('div');
       stat.className = 'overlay-stat';

@@ -3,6 +3,27 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#fafafa" />
+    <script>
+      // Resolve the theme before first paint so a saved dark preference never flashes light.
+      (function () {
+        var theme = 'light';
+        try {
+          var saved = JSON.parse(localStorage.getItem('arygame:settings'));
+          var choice = saved && saved.schema === 1 && saved.data ? saved.data.theme : null;
+          if (choice === 'light' || choice === 'dark') {
+            theme = choice;
+          } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            theme = 'dark';
+          }
+        } catch (error) {
+          theme = 'light';
+        }
+        document.documentElement.dataset.theme = theme;
+        var themeColor = document.querySelector('meta[name="theme-color"]');
+        if (themeColor) themeColor.setAttribute('content', theme === 'dark' ? '#0a0a0b' : '#fafafa');
+      })();
+    </script>
     <title>AryGame — Enam permainan klasik di browser</title>
     <meta
       name="description"
@@ -16,23 +37,64 @@
         <div class="header-inner">
           <a class="brand" href="#/">
             <span class="brand-mark" aria-hidden="true">A</span>
-            <span class="brand-text">
-              AryGame
-              <span class="brand-sub">enam game klasik</span>
-            </span>
+            <span class="brand-text">AryGame</span>
           </a>
-          <button class="btn btn--ghost btn--sound" type="button" data-mute aria-pressed="false">
-            <span data-mute-icon aria-hidden="true">◍</span>
-            <span data-mute-label>Suara aktif</span>
-          </button>
+          <div class="header-actions">
+            <button
+              class="btn btn--ghost btn--icon"
+              type="button"
+              data-theme-toggle
+              aria-pressed="false"
+              aria-label="Aktifkan tema gelap"
+              title="Tema gelap"
+            >
+              <svg class="theme-icon theme-icon--moon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false">
+                <path
+                  d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7Z"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+              <svg class="theme-icon theme-icon--sun" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false">
+                <circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.6" />
+                <path
+                  d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </button>
+            <button class="btn btn--ghost btn--sound" type="button" data-mute aria-pressed="false">
+              <svg class="sound-icon sound-icon--on" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false">
+                <path d="M11 5 6 9H3v6h3l5 4V5Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+                <path
+                  d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                />
+              </svg>
+              <svg class="sound-icon sound-icon--off" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false">
+                <path d="M11 5 6 9H3v6h3l5 4V5Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+                <path d="m16 9 5 6M21 9l-5 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+              </svg>
+              <span data-mute-label>Suara</span>
+            </button>
+          </div>
         </div>
       </header>
 
       <main id="view" class="view-root"></main>
 
       <footer class="app-footer">
-        <p>Dibuat untuk dimainkan di browser. Skor disimpan di browser ini.</p>
-        <p class="footer-meta">AryGame · Vite + Vanilla JS</p>
+        <p>Berjalan lokal di browser. Skor tersimpan otomatis.</p>
+        <p class="footer-meta">AryGame</p>
       </footer>
     </div>
     <script type="module" src="/src/main.js"></script>

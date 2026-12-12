@@ -63,6 +63,9 @@ mengikuti posisi jari/mouse secara langsung.
 - **Responsif** pada lebar 360 px, 768 px, dan 1280 px. Saat bermain, halaman dikunci tanpa
   scroll dan arena diskalakan otomatis agar seluruh permainan plus kontrol muat dalam satu layar;
   di layar pendek (mode lanskap) tombol sentuh pindah ke samping arena.
+- **Tema terang & gelap** dengan tombol di header. Kunjungan pertama mengikuti setelan sistem;
+  pilihan manual disimpan di `arygame:settings` dan dipakai pada kunjungan berikutnya. Palet kanvas
+  semua game ikut berganti tanpa memuat ulang halaman.
 - **Efek suara sintetis stereo** dengan toggle mute yang ikut tersimpan (`arygame:settings`).
   Setiap game punya karakter suara sendiri — Snake lembut, Tetris chiptune, Breakout bening,
   Space Shooter laser retro, 2048 hangat, Memory seperti lonceng kaca — dan UI punya bunyi hover,
@@ -127,7 +130,7 @@ langsung tanpa aturan rewrite di server.
 ## Catatan teknis
 
 - Tidak ada dependency runtime. Hanya Vite dan Vitest sebagai devDependency.
-- Semua state permainan hilang saat halaman di-reload; hanya rekor dan pengaturan suara yang
+- Semua state permainan hilang saat halaman di-reload; hanya rekor, tema, dan pengaturan suara yang
   disimpan.
 - Grafis game aksi tidak dapat dibaca screen reader sepenuhnya. HUD berbasis teks tetap
   menyampaikan skor dan status.

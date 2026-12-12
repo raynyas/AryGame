@@ -39,7 +39,7 @@ function drawShip(gfx, x, y, scale = 1, alpha = 1) {
   gfx.lineTo(5, 3);
   gfx.lineTo(-5, 3);
   gfx.closePath();
-  gfx.fillStyle = '#f7f6f2';
+  gfx.fillStyle = palette.onSolid;
   gfx.fill();
 
   gfx.restore();
@@ -63,12 +63,12 @@ export function createGame(ctx) {
   let state = createState();
 
   function drawBackground() {
-    gfx.fillStyle = '#fbfaf7';
+    gfx.fillStyle = palette.board;
     gfx.beginPath();
-    gfx.roundRect(0, 0, WIDTH, HEIGHT, 16);
+    gfx.roundRect(0, 0, WIDTH, HEIGHT, 12);
     gfx.fill();
 
-    gfx.fillStyle = '#eeece5';
+    gfx.fillStyle = palette.line;
     for (let y = 40; y < HEIGHT - 20; y += 48) {
       for (let x = 32; x < WIDTH - 16; x += 48) {
         gfx.beginPath();
@@ -97,11 +97,13 @@ export function createGame(ctx) {
 
       if (enemy.maxHp > 1) {
         for (let i = 0; i < enemy.maxHp; i += 1) {
-          gfx.fillStyle = i < enemy.hp ? '#f7f6f2' : 'rgba(247,246,242,0.35)';
+          gfx.fillStyle = palette.onSolid;
+          gfx.globalAlpha = i < enemy.hp ? 1 : 0.35;
           gfx.beginPath();
           gfx.arc(-8 + i * 8, enemy.h / 2 - 7, 2.2, 0, Math.PI * 2);
           gfx.fill();
         }
+        gfx.globalAlpha = 1;
       }
       gfx.restore();
     }
@@ -191,6 +193,10 @@ export function createGame(ctx) {
   return {
     mount() {
       reset();
+    },
+
+    repaint() {
+      draw();
     },
 
     start() {

@@ -10,6 +10,7 @@ import {
   rotate,
   softDrop,
 } from './logic.js';
+import { palette } from '../../core/palette.js';
 
 export const meta = {
   id: 'tetris',
@@ -37,16 +38,6 @@ const PANEL_X = PAD + BOARD_W + 14;
 const PANEL_W = 96;
 const WIDTH = PAD * 2 + BOARD_W + 14 + PANEL_W;
 const HEIGHT = PAD * 2 + BOARD_H;
-
-const COLORS = {
-  I: '#3f8f9f',
-  J: '#3f5f9f',
-  L: '#c2703f',
-  O: '#b09a3a',
-  S: '#4f8a5f',
-  T: '#74508f',
-  Z: '#a34c4c',
-};
 
 export function createGame(ctx) {
   const { stage, hud, input, audio, end, reportScore } = ctx;
@@ -131,7 +122,7 @@ export function createGame(ctx) {
     const originX = PANEL_X + (PANEL_W - drawW) / 2 - minX * size;
     const originY = boxY + (boxH - drawH) / 2 - minY * size;
 
-    gfx.fillStyle = '#fbfaf7';
+    gfx.fillStyle = palette.boardAlt;
     gfx.beginPath();
     gfx.roundRect(PANEL_X, boxY, PANEL_W, boxH, 12);
     gfx.fill();
@@ -141,19 +132,19 @@ export function createGame(ctx) {
       originX,
       originY,
       size,
-      COLORS[type],
+      palette.tetromino[type],
     );
 
-    gfx.fillStyle = '#8b8b82';
+    gfx.fillStyle = palette.inkFaint;
     gfx.font = '600 10px ui-monospace, Consolas, monospace';
     gfx.textAlign = 'left';
     gfx.fillText('BERIKUT', PANEL_X, PAD + 24);
 
-    gfx.fillStyle = '#8b8b82';
+    gfx.fillStyle = palette.inkFaint;
     gfx.font = '600 10px ui-monospace, Consolas, monospace';
     gfx.fillText('BARIS', PANEL_X, boxY + boxH + 24);
 
-    gfx.fillStyle = '#1c1c19';
+    gfx.fillStyle = palette.ink;
     gfx.font = '600 16px ui-monospace, Consolas, monospace';
     gfx.fillText(String(state.lines), PANEL_X, boxY + boxH + 44);
   }
@@ -161,16 +152,16 @@ export function createGame(ctx) {
   function draw() {
     gfx.clearRect(0, 0, WIDTH, HEIGHT);
 
-    gfx.fillStyle = '#fbfaf7';
+    gfx.fillStyle = palette.board;
     gfx.beginPath();
-    gfx.roundRect(PAD / 2, PAD / 2, WIDTH - PAD, HEIGHT - PAD, 18);
+    gfx.roundRect(PAD / 2, PAD / 2, WIDTH - PAD, HEIGHT - PAD, 12);
     gfx.fill();
 
     for (let y = 0; y < ROWS; y += 1) {
       for (let x = 0; x < COLS; x += 1) {
         const px = PAD + x * CELL;
         const py = PAD + y * CELL;
-        gfx.fillStyle = state.board[y][x] ? '#fbfaf7' : '#f4f2eb';
+        gfx.fillStyle = state.board[y][x] ? palette.board : palette.boardAlt;
         gfx.beginPath();
         gfx.roundRect(px + 0.5, py + 0.5, CELL - 1, CELL - 1, 3);
         gfx.fill();
@@ -181,13 +172,13 @@ export function createGame(ctx) {
       for (let x = 0; x < COLS; x += 1) {
         const type = state.board[y][x];
         if (!type) continue;
-        block(PAD + x * CELL, PAD + y * CELL, CELL, COLORS[type]);
+        block(PAD + x * CELL, PAD + y * CELL, CELL, palette.tetromino[type]);
       }
     }
 
     if (state.current) {
       const matrix = matrixFor(state.current.type, state.current.rotation);
-      const color = COLORS[state.current.type];
+      const color = palette.tetromino[state.current.type];
       const ghostRow = ghostY(state) - state.current.y;
 
       if (ghostRow > 0) {
@@ -334,6 +325,10 @@ export function createGame(ctx) {
   return {
     mount() {
       reset();
+    },
+
+    repaint() {
+      draw();
     },
 
     start() {

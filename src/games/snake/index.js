@@ -1,4 +1,5 @@
 import { createState, step, queueTurn, levelFor, tickMsFor, COLS, ROWS } from './logic.js';
+import { palette } from '../../core/palette.js';
 
 export const meta = {
   id: 'snake',
@@ -45,12 +46,12 @@ export function createGame(ctx) {
   function draw() {
     gfx.clearRect(0, 0, SIZE, SIZE);
 
-    gfx.fillStyle = '#fbfaf7';
+    gfx.fillStyle = palette.board;
     gfx.beginPath();
-    gfx.roundRect(PAD / 2, PAD / 2, SIZE - PAD, SIZE - PAD, 18);
+    gfx.roundRect(PAD / 2, PAD / 2, SIZE - PAD, SIZE - PAD, 12);
     gfx.fill();
 
-    gfx.strokeStyle = '#f0eee7';
+    gfx.strokeStyle = palette.grid;
     gfx.lineWidth = 1;
     for (let i = 1; i < COLS; i += 1) {
       const x = PAD + i * CELL;
@@ -70,7 +71,7 @@ export function createGame(ctx) {
       const fy = PAD + state.food.y * CELL + CELL / 2;
       gfx.beginPath();
       gfx.arc(fx, fy, CELL * 0.31, 0, Math.PI * 2);
-      gfx.fillStyle = '#c2703f';
+      gfx.fillStyle = palette.snake.food;
       gfx.fill();
       gfx.beginPath();
       gfx.arc(fx - 3, fy - 3, CELL * 0.1, 0, Math.PI * 2);
@@ -82,7 +83,12 @@ export function createGame(ctx) {
       const x = PAD + segment.x * CELL;
       const y = PAD + segment.y * CELL;
       const inset = index === 0 ? 1.6 : 2.4;
-      const color = index === 0 ? '#245840' : index % 2 === 0 ? '#2f6f4f' : '#3a7d5b';
+      const color =
+        index === 0
+          ? palette.snake.head
+          : index % 2 === 0
+            ? palette.snake.body
+            : palette.snake.alt;
       gfx.fillStyle = color;
       gfx.beginPath();
       gfx.roundRect(x + inset, y + inset, CELL - inset * 2, CELL - inset * 2, index === 0 ? 8 : 7);
@@ -97,7 +103,7 @@ export function createGame(ctx) {
       const px = -dir.y;
       const py = dir.x;
 
-      gfx.fillStyle = '#f6f5f1';
+      gfx.fillStyle = palette.snake.eye;
       for (const side of [-1, 1]) {
         gfx.beginPath();
         gfx.arc(
@@ -190,6 +196,10 @@ export function createGame(ctx) {
   return {
     mount() {
       reset();
+    },
+
+    repaint() {
+      draw();
     },
 
     start() {

@@ -24,8 +24,6 @@ export const meta = {
   touch: [],
 };
 
-const BRICK_COLORS = ['#2f6f4f', '#3f7f8f', '#74508f', '#c2703f', '#a34c4c', '#6f7a3f', '#3f6f8f'];
-
 export function createGame(ctx) {
   const { stage, hud, input, audio, end, reportScore } = ctx;
 
@@ -50,13 +48,13 @@ export function createGame(ctx) {
   function draw() {
     gfx.clearRect(0, 0, WIDTH, HEIGHT);
 
-    gfx.fillStyle = '#fbfaf7';
+    gfx.fillStyle = palette.board;
     gfx.beginPath();
-    gfx.roundRect(0, 0, WIDTH, HEIGHT, 16);
+    gfx.roundRect(0, 0, WIDTH, HEIGHT, 12);
     gfx.fill();
 
     // Court frame
-    gfx.strokeStyle = '#e4e1d9';
+    gfx.strokeStyle = palette.line;
     gfx.lineWidth = 1.5;
     gfx.beginPath();
     gfx.roundRect(10, 10, WIDTH - 20, HEIGHT - 20, 12);
@@ -64,7 +62,7 @@ export function createGame(ctx) {
 
     for (const brick of state.bricks) {
       if (!brick.alive) continue;
-      const color = BRICK_COLORS[brick.row % BRICK_COLORS.length];
+      const color = palette.brick[brick.row % palette.brick.length];
       gfx.globalAlpha = brick.hp < brick.maxHp ? 0.55 : 1;
       fillRoundRect(gfx, brick.x, brick.y, brick.w, brick.h, 4, color);
       gfx.globalAlpha = 1;
@@ -195,6 +193,10 @@ export function createGame(ctx) {
   return {
     mount() {
       reset(1);
+    },
+
+    repaint() {
+      draw();
     },
 
     start() {

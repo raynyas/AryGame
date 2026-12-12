@@ -6,20 +6,30 @@ import './styles/memory.css';
 
 import { audio } from './core/audio.js';
 import { startRouter } from './core/router.js';
+import { DARK, getTheme, initTheme, onThemeChange, toggleTheme } from './core/theme.js';
 import { renderMenu } from './views/menu.js';
 import { renderPlay } from './views/play.js';
+
+initTheme();
 
 const view = document.querySelector('#view');
 const muteButton = document.querySelector('[data-mute]');
 const muteLabel = document.querySelector('[data-mute-label]');
-const muteIcon = document.querySelector('[data-mute-icon]');
+const themeButton = document.querySelector('[data-theme-toggle]');
 
 function syncMuteButton() {
   const muted = audio.isMuted();
   muteButton.setAttribute('aria-pressed', String(muted));
   muteButton.setAttribute('aria-label', muted ? 'Nyalakan suara' : 'Matikan suara');
-  muteLabel.textContent = muted ? 'Bisu' : 'Suara aktif';
-  muteIcon.textContent = muted ? '◌' : '◍';
+  muteLabel.textContent = muted ? 'Bisu' : 'Suara';
+}
+
+function syncThemeButton() {
+  const dark = getTheme() === DARK;
+  const label = dark ? 'Aktifkan tema terang' : 'Aktifkan tema gelap';
+  themeButton.setAttribute('aria-pressed', String(dark));
+  themeButton.setAttribute('aria-label', label);
+  themeButton.title = label;
 }
 
 muteButton.addEventListener('click', () => {
@@ -31,6 +41,8 @@ muteButton.addEventListener('click', () => {
     audio.setMuted(true);
   }
 });
+
+themeButton.addEventListener('click', () => toggleTheme());
 
 const CLICKABLE = 'a, button, [role="button"]';
 const HOVERABLE = `${CLICKABLE}, .card`;
@@ -80,7 +92,9 @@ document.addEventListener('pointerout', (event) => {
 });
 
 audio.onChange(syncMuteButton);
+onThemeChange(syncThemeButton);
 syncMuteButton();
+syncThemeButton();
 
 // Browsers only allow audio after a real user gesture.
 window.addEventListener('pointerdown', () => audio.unlock(), { once: true });

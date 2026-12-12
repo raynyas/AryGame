@@ -4,6 +4,7 @@ import { createOverlay } from '../core/overlay.js';
 import { storage } from '../core/storage.js';
 import { audio } from '../core/audio.js';
 import { navigate } from '../core/router.js';
+import { onThemeChange } from '../core/theme.js';
 import { getGame } from '../games/index.js';
 
 export function renderPlay(root, gameId) {
@@ -62,7 +63,7 @@ export function renderPlay(root, gameId) {
           <div class="aside-card">
             <h2 class="aside-title">Kontrol</h2>
             <p class="aside-text">${meta.controls}</p>
-            <ul class="kbd-list" style="margin-top: 12px">
+            <ul class="kbd-list">
               <li><span>Jeda / lanjutkan</span><span class="kbd">Esc</span></li>
               <li><span>Kembali ke menu</span><span class="kbd">Menu</span></li>
             </ul>
@@ -70,8 +71,8 @@ export function renderPlay(root, gameId) {
           <div class="aside-card">
             <h2 class="aside-title">Rekor</h2>
             <p class="aside-text">
-              Skor tertinggi disimpan otomatis di browser ini. Rekor saat ini:
-              <strong data-aside-best>${bestScore || '—'}</strong>
+              Rekor tersimpan lokal:
+              <strong class="aside-best" data-aside-best>${bestScore || '—'}</strong>
             </p>
           </div>
         </aside>
@@ -79,7 +80,6 @@ export function renderPlay(root, gameId) {
     </section>
   `;
 
-  const arena = root.querySelector('.arena');
   const stage = root.querySelector('[data-stage]');
   const pad = root.querySelector('[data-touchpad]');
   const pauseButton = root.querySelector('[data-pause]');
@@ -93,7 +93,7 @@ export function renderPlay(root, gameId) {
   });
   hud.setBest(bestScore);
 
-  const overlay = createOverlay(arena);
+  const overlay = createOverlay(stage);
   const input = createInput({
     stage,
     pad: pad.isConnected ? pad : null,
@@ -273,17 +273,12 @@ export function renderPlay(root, gameId) {
     const board = memory.querySelector('.memory-board');
     if (!board) return;
 
-    const columns = 4;
-    const rows = Math.max(1, Math.ceil(board.children.length / columns));
-    const gap = parseFloat(getComputedStyle(board).columnGap) || 8;
+    // Cards are square and the board is a 4-column grid, so the board height
+    // tracks its width. Reserve the status row and fit the square inside.
     const status = memory.querySelector('.memory-status');
     const statusHeight = status ? status.offsetHeight + 10 : 0;
-    const availableWidth = Math.min(rect.width, 440);
-    const availableHeight = rect.height - statusHeight;
-    const cardWidth = (availableWidth - gap * (columns - 1)) / columns;
-    const cardHeight = (availableHeight - gap * (rows - 1)) / rows;
-    const size = Math.max(30, Math.floor(Math.min(cardWidth, cardHeight)));
-    memory.style.setProperty('--card-size', `${size}px`);
+    const size = Math.floor(Math.min(rect.width, 440, rect.height - statusHeight));
+    memory.style.width = `${Math.max(200, size)}px`;
   }
 
   ctx.layout = layout;
@@ -299,6 +294,12 @@ export function renderPlay(root, gameId) {
   pauseButton.addEventListener('click', togglePause);
   const unbindPause = input.on('pause', togglePause);
 
+  // Canvas games read the shared palette each frame; repaint covers the cases
+  // where a game is parked (start screen or paused) while the theme changes.
+  const unbindTheme = onThemeChange(() => {
+    game.repaint?.();
+  });
+
   function onVisibilityChange() {
     if (document.hidden && started && !finished && !paused && !overlay.isOpen()) {
       togglePause();
@@ -313,6 +314,7 @@ export function renderPlay(root, gameId) {
     document.removeEventListener('visibilitychange', onVisibilityChange);
     pauseButton.removeEventListener('click', togglePause);
     unbindPause();
+    unbindTheme();
     resizeObserver.disconnect();
     window.removeEventListener('resize', layout);
     document.body.classList.remove('mode-play');
