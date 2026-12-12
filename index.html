@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>AryGame — Enam permainan klasik di browser</title>
+    <meta
+      name="description"
+      content="Enam permainan klasik yang berjalan di browser: Snake, Tetris, Breakout, Space Shooter, 2048, dan Memory Match."
+    />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <div id="app">
+      <header class="app-header">
+        <div class="header-inner">
+          <a class="brand" href="#/">
+            <span class="brand-mark" aria-hidden="true">A</span>
+            <span class="brand-text">
+              AryGame
+              <span class="brand-sub">enam game klasik</span>
+            </span>
+          </a>
+          <button class="btn btn--ghost btn--sound" type="button" data-mute aria-pressed="false">
+            <span data-mute-icon aria-hidden="true">◍</span>
+            <span data-mute-label>Suara aktif</span>
+          </button>
+        </div>
+      </header>
+
+      <main id="view" class="view-root"></main>
+
+      <footer class="app-footer">
+        <p>Dibuat untuk dimainkan di browser. Skor disimpan di browser ini.</p>
+        <p class="footer-meta">AryGame · Vite + Vanilla JS</p>
+      </footer>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
